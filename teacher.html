@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Teacher Panel</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<div class="box">
+<h2>Teacher Dashboard</h2>
+<button onclick="generateQR()">Generate QR (2 min)</button>
+
+<div id="qrcode"></div>
+<p id="timer"></p>
+
+<a href="index.html">Logout</a>
+</div>
+
+<script>
+let qrData, expiryTime;
+
+function generateQR() {
+    navigator.geolocation.getCurrentPosition(pos => {
+        expiryTime = Date.now() + 120000;
+
+        qrData = {
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude,
+            expiry: expiryTime
+        };
+
+        document.getElementById("qrcode").innerHTML = "";
+
+        new QRCode(document.getElementById("qrcode"), {
+            text: JSON.stringify(qrData),
+            width: 200,
+            height: 200
+        });
+
+        startTimer();
+        localStorage.setItem("qrData", JSON.stringify(qrData));
+    });
+}
+
+function startTimer() {
+    let t = setInterval(() => {
+        let s = Math.floor((expiryTime - Date.now())/1000);
+        if(s <= 0) {
+            clearInterval(t);
+            document.getElementById("timer").innerText = "QR Expired";
+        } else {
+            document.getElementById("timer").innerText = "Valid for " + s + " sec";
+        }
+    },1000);
+}
+</script>
+
+</body>
+</html>
